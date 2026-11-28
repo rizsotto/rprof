@@ -8,11 +8,12 @@ description: Cut a release of rprof — bump the crate version, run the full che
 Cut a release of the `rprof` crate. There is no `cargo-dist` and no
 `CHANGELOG`, but publishing **is** automated: pushing a `v*` tag triggers
 `.github/workflows/release.yml`, which re-runs the check set and then
-`cargo publish`es to crates.io. So the human gate is the *tag push* —
-once a `v*` tag reaches GitHub, the crate is published with no further
-confirmation, and that cannot be cleanly undone (only yanked). Drive the
-steps below and **confirm with the user before any outward-facing
-action** (pushing the tag, creating a GitHub release).
+`cargo publish`es to crates.io, then creates the GitHub release with the
+Linux binary attached. So the human gate is the *tag push* — once a `v*`
+tag reaches GitHub, the crate is published with no further confirmation,
+and that cannot be cleanly undone (only yanked). Drive the steps below
+and **confirm with the user before any outward-facing action** (pushing
+the tag).
 
 ## Before you start
 
@@ -50,14 +51,12 @@ action** (pushing the tag, creating a GitHub release).
    git push origin v<X.Y.Z>
    ```
    Pushing the tag triggers `.github/workflows/release.yml`, which gates
-   on the check set and then publishes to crates.io automatically. Watch
-   the run (`gh run watch`) and confirm it goes green before announcing
-   the release.
-7. **GitHub release** (confirm first): create a release for the tag with
-   `gh release create v<X.Y.Z>`. Draft notes from
-   `git log <previous-tag>..v<X.Y.Z>` (or the full log for the first
-   release). Attach the `target/release/rprof` binary from step 3 if a
-   downloadable artefact is wanted.
+   on the check set, publishes to crates.io, and then creates the GitHub
+   release (generated notes, `rprof` binary attached). Watch the run
+   (`gh run watch`) and confirm both jobs go green.
+7. **Check the GitHub release** exists: `gh release view v<X.Y.Z>`.
+   Edit the generated notes with `gh release edit` if they need more
+   context (e.g. an MSRV bump).
 
 ## crates.io publishing
 
